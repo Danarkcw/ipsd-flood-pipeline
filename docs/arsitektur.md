@@ -1,22 +1,18 @@
-\# Diagram Arsitektur
-
-
+# Diagram Arsitektur
 
 ```mermaid
+flowchart TD
+bnpb["Geoportal BNPB"]
+ingest["Ingestion di Colab: konversi ke UTC"]
+spark["PySpark: quality gate dan enrichment"]
+db[("Supabase")]
+dash["Dashboard Streamlit"]
+secrets["Secrets: kredensial database"]
 
-flowchart LR
-
-&#x20; A\[Geoportal BNPB] -->|HTTPS GeoJSON per hari| B\[Ingestion di Colab<br>konversi ke UTC]
-
-&#x20; B --> C\[PySpark<br>quality gate dan enrichment]
-
-&#x20; C -->|Session Pooler IPv4<br>UPSERT| D\[(Supabase)]
-
-&#x20; D --> E\[Dashboard Streamlit]
-
-&#x20; S\[Secrets: kredensial database] -.-> C
-
-&#x20; S -.-> E
-
+bnpb -->|HTTPS GeoJSON per hari| ingest
+ingest --> spark
+spark -->|UPSERT via Session Pooler IPv4| db
+db --> dash
+secrets -.-> spark
+secrets -.-> dash
 ```
-
